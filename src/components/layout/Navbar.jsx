@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button"
 import { Home, Search, Heart, Plus, Moon, Sun, LogOut, LayoutDashboard } from 'lucide-react'
 import { motion } from 'framer-motion'
 import { useAuth } from '@/lib/AuthContext'
+import NotificationDropdown from '@/components/ui/NotificationDropdown'
 
 export default function Navbar() {
   const [darkMode, setDarkMode] = useState(false)
@@ -69,11 +70,14 @@ export default function Navbar() {
             </Button>
 
             {isAuthenticated && (
-              <Link to="/favorites" className="hidden sm:block">
-                <Button variant="ghost" size="icon" className={!scrolled && isHome ? 'text-white hover:bg-white/10' : ''}>
-                  <Heart className="w-4 h-4" />
-                </Button>
-              </Link>
+              <>
+                <Link to="/favorites" className="hidden sm:block">
+                  <Button variant="ghost" size="icon" className={!scrolled && isHome ? 'text-white hover:bg-white/10' : ''}>
+                    <Heart className="w-4 h-4" />
+                  </Button>
+                </Link>
+                <NotificationDropdown />
+              </>
             )}
 
             {isAuthenticated ? (

@@ -15,6 +15,7 @@ import HostDashboard from './pages/HostDashboard';
 import Login from './pages/auth/Login';
 import Register from './pages/auth/Register';
 import HostOnboarding from './pages/host/HostOnboarding';
+import FloatingAIChat from './components/ui/FloatingAIChat';
 
 function App() {
   return (
@@ -38,6 +39,7 @@ function App() {
           </Routes>
         </Router>
         <Toaster />
+        <FloatingAIChat />
       </QueryClientProvider>
     </AuthProvider>
   )

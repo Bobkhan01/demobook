@@ -22,6 +22,55 @@ HOST_NAMES = [
 PROPERTY_TYPES = ['Apartment', 'House', 'Villa', 'Cottage', 'Loft']
 AMENITIES_LIST = ['WiFi', 'Kitchen', 'Free parking', 'Pool', 'Air conditioning', 'TV', 'Gym', 'Washer', 'Dryer']
 
+# Curated room and property images that match the Tanzanian destination vibe
+PROPERTY_IMAGES = {
+    'Zanzibar': [
+        'https://images.unsplash.com/photo-1505693416388-ac5ce068fe85?w=1200&h=800&fit=crop',
+        'https://images.unsplash.com/photo-1494526585095-c41746248156?w=1200&h=800&fit=crop',
+        'https://images.unsplash.com/photo-1582719478254-d9f50d186cc7?w=1200&h=800&fit=crop',
+        'https://images.unsplash.com/photo-1522708323590-d24dbb6b0267?w=1200&h=800&fit=crop',
+        'https://images.unsplash.com/photo-1512917774080-9991f1c4c750?w=1200&h=800&fit=crop'
+    ],
+    'Dar es Salaam': [
+        'https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?w=1200&h=800&fit=crop',
+        'https://images.unsplash.com/photo-1600585154340-be6161a56a0c?w=1200&h=800&fit=crop',
+        'https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?w=1200&h=800&fit=crop',
+        'https://images.unsplash.com/photo-1512917774080-9991f1c4c750?w=1200&h=800&fit=crop',
+        'https://images.unsplash.com/photo-1522708323590-d24dbb6b0267?w=1200&h=800&fit=crop'
+    ],
+    'Arusha': [
+        'https://images.unsplash.com/photo-1600566753086-00f18fb6b3ea?w=1200&h=800&fit=crop',
+        'https://images.unsplash.com/photo-1600573472592-401b489a3cdc?w=1200&h=800&fit=crop',
+        'https://images.unsplash.com/photo-1505693416388-ac5ce068fe85?w=1200&h=800&fit=crop',
+        'https://images.unsplash.com/photo-1494526585095-c41746248156?w=1200&h=800&fit=crop',
+        'https://images.unsplash.com/photo-1588006992240-278096d5dd24?w=1200&h=800&fit=crop'
+    ],
+    'Moshi': [
+        'https://images.unsplash.com/photo-1505693416388-ac5ce068fe85?w=1200&h=800&fit=crop',
+        'https://images.unsplash.com/photo-1522708323590-d24dbb6b0267?w=1200&h=800&fit=crop',
+        'https://images.unsplash.com/photo-1512917774080-9991f1c4c750?w=1200&h=800&fit=crop',
+        'https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?w=1200&h=800&fit=crop',
+        'https://images.unsplash.com/photo-1600585154340-be6161a56a0c?w=1200&h=800&fit=crop'
+    ],
+    'Dodoma': [
+        'https://images.unsplash.com/photo-1505693416388-ac5ce068fe85?w=1200&h=800&fit=crop',
+        'https://images.unsplash.com/photo-1494526585095-c41746248156?w=1200&h=800&fit=crop',
+        'https://images.unsplash.com/photo-1522708323590-d24dbb6b0267?w=1200&h=800&fit=crop',
+        'https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?w=1200&h=800&fit=crop',
+        'https://images.unsplash.com/photo-1600566753086-00f18fb6b3ea?w=1200&h=800&fit=crop'
+    ],
+    'Mbeya': [
+        'https://images.unsplash.com/photo-1600573472592-401b489a3cdc?w=1200&h=800&fit=crop',
+        'https://images.unsplash.com/photo-1505693416388-ac5ce068fe85?w=1200&h=800&fit=crop',
+        'https://images.unsplash.com/photo-1512917774080-9991f1c4c750?w=1200&h=800&fit=crop',
+        'https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?w=1200&h=800&fit=crop',
+        'https://images.unsplash.com/photo-1600585154340-be6161a56a0c?w=1200&h=800&fit=crop'
+    ],
+}
+
+def get_property_images(city):
+    return random.sample(PROPERTY_IMAGES.get(city, PROPERTY_IMAGES['Dar es Salaam']), k=3)
+
 def seed_database():
     db.create_all()
     
@@ -67,11 +116,7 @@ def seed_database():
                 address=f"{random.randint(1, 500)} {neighborhood} Road",
                 latitude=-6.7 + random.random() * 2,
                 longitude=39.1 + random.random() * 2,
-                images=[
-                    f"https://images.unsplash.com/photo-{random.randint(1500000000000, 1700000000000)}?w=1200&h=800&fit=crop",
-                    f"https://images.unsplash.com/photo-{random.randint(1500000000000, 1700000000000)}?w=1200&h=800&fit=crop",
-                    f"https://images.unsplash.com/photo-{random.randint(1500000000000, 1700000000000)}?w=1200&h=800&fit=crop"
-                ],
+                images=get_property_images(dest['city']),
                 amenities=random.sample(AMENITIES_LIST, k=random.randint(4, 8)),
                 max_guests=random.randint(2, 8),
                 bedrooms=random.randint(1, 4),

@@ -4,6 +4,10 @@ from . import db
 from .models import User, Property, Booking, Review, Message, Notification, Favorite
 from .auth import get_current_user
 from datetime import datetime
+import stripe
+import os
+
+stripe.api_key = os.getenv('STRIPE_SECRET_KEY', 'sk_test_...')  # Add to .env
 
 api = Blueprint('api', __name__)
 
@@ -25,7 +29,9 @@ def get_properties():
             db.or_(
                 Property.city.ilike(f'%{location}%'),
                 Property.region.ilike(f'%{location}%'),
-                Property.country.ilike(f'%{location}%')
+                Property.country.ilike(f'%{location}%'),
+                Property.address.ilike(f'%{location}%'),
+                Property.title.ilike(f'%{location}%')
             )
         )
     
@@ -34,9 +40,16 @@ def get_properties():
     if max_price:
         query = query.filter(Property.price_per_night <= max_price)
     if property_type:
-        query = query.filter(Property.property_type == property_type)
+        # Support comma-separated values
+        types = [t.strip() for t in property_type.split(',')]
+        query = query.filter(Property.property_type.in_(types))
     if guests:
         query = query.filter(Property.max_guests >= guests)
+    if amenities:
+        # Filter properties that have all specified amenities
+        amenity_list = [a.strip() for a in amenities.split(',')]
+        for amenity in amenity_list:
+            query = query.filter(Property.amenities.contains([amenity]))
     if featured:
         query = query.filter_by(is_featured=True)
     
@@ -62,7 +75,8 @@ def get_properties():
         'host_name': p.host.full_name if p.host else None,
         'average_rating': p.average_rating,
         'review_count': p.review_count,
-        'is_featured': p.is_featured
+        'is_featured': p.is_featured,
+        'created_at': p.created_at.isoformat() if p.created_at else None
     } for p in properties])
 
 @api.route('/properties/<int:property_id>', methods=['GET'])
@@ -265,6 +279,75 @@ def update_booking_status(booking_id):
     
     db.session.commit()
     return jsonify({'message': 'Status updated'})
+
+# ============ PAYMENT ROUTES ============
+@api.route('/payments/create-intent', methods=['POST'])
+@jwt_required()
+def create_payment_intent():
+    user = get_current_user()
+    data = request.get_json()
+    
+    booking_id = data.get('booking_id')
+    booking = Booking.query.get_or_404(booking_id)
+    
+    # Ensure user owns the booking
+    if booking.guest_id != user.id:
+        return jsonify({'error': 'Unauthorized'}), 403
+    
+    try:
+        intent = stripe.PaymentIntent.create(
+            amount=int(booking.total_price * 100),  # Convert to cents
+            currency='usd',
+            metadata={'booking_id': booking_id}
+        )
+        
+        return jsonify({
+            'client_secret': intent.client_secret,
+            'payment_intent_id': intent.id
+        })
+    except Exception as e:
+        return jsonify({'error': str(e)}), 400
+
+@api.route('/payments/confirm', methods=['POST'])
+@jwt_required()
+def confirm_payment():
+    user = get_current_user()
+    data = request.get_json()
+    
+    payment_intent_id = data.get('payment_intent_id')
+    booking_id = data.get('booking_id')
+    
+    booking = Booking.query.get_or_404(booking_id)
+    
+    # Ensure user owns the booking
+    if booking.guest_id != user.id:
+        return jsonify({'error': 'Unauthorized'}), 403
+    
+    try:
+        # Retrieve the payment intent
+        intent = stripe.PaymentIntent.retrieve(payment_intent_id)
+        
+        if intent.status == 'succeeded':
+            booking.payment_status = 'paid'
+            booking.status = 'confirmed'
+            db.session.commit()
+            
+            # Create notification for host
+            notification = Notification(
+                user_id=booking.host_id,
+                title='New Booking Confirmed',
+                message=f'Your property {booking.property_title} has been booked!',
+                type='booking'
+            )
+            db.session.add(notification)
+            db.session.commit()
+            
+            return jsonify({'message': 'Payment confirmed', 'booking': booking.id})
+        else:
+            return jsonify({'error': 'Payment not completed'}), 400
+            
+    except Exception as e:
+        return jsonify({'error': str(e)}), 400
 
 # ============ REVIEW ROUTES ============
 @api.route('/properties/<int:property_id>/reviews', methods=['POST'])
@@ -477,3 +560,36 @@ def admin_get_reviews():
         'id': r.id, 'rating': r.rating, 'comment': r.comment,
         'created_at': r.created_at.isoformat()
     } for r in reviews])
+
+# ============ NOTIFICATION ROUTES ============
+@api.route('/notifications', methods=['GET'])
+@jwt_required()
+def get_notifications():
+    user = get_current_user()
+    notifications = Notification.query.filter_by(user_id=user.id).order_by(Notification.created_at.desc()).limit(50).all()
+    return jsonify([{
+        'id': n.id,
+        'title': n.title,
+        'message': n.message,
+        'type': n.type,
+        'is_read': n.is_read,
+        'link': n.link,
+        'created_at': n.created_at.isoformat()
+    } for n in notifications])
+
+@api.route('/notifications/<int:notification_id>/read', methods=['PUT'])
+@jwt_required()
+def mark_notification_read(notification_id):
+    user = get_current_user()
+    notification = Notification.query.filter_by(id=notification_id, user_id=user.id).first_or_404()
+    notification.is_read = True
+    db.session.commit()
+    return jsonify({'message': 'Marked as read'})
+
+@api.route('/notifications/mark-all-read', methods=['PUT'])
+@jwt_required()
+def mark_all_notifications_read():
+    user = get_current_user()
+    Notification.query.filter_by(user_id=user.id, is_read=False).update({'is_read': True})
+    db.session.commit()
+    return jsonify({'message': 'All marked as read'})

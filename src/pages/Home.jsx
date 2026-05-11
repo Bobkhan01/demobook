@@ -98,7 +98,7 @@ export default function Home() {
   return (
     <div className="font-sans antialiased">
       {/* Hero Section */}
-      <section className="relative flex min-h-[100svh] items-center justify-center overflow-hidden">
+      <section className="relative flex min-h-[100svh] items-center justify-center overflow-visible">
         <motion.div style={{ y: heroY }} className="absolute inset-0 scale-105">
           <AnimatePresence mode="sync">
             {HERO_IMAGES.map((img, i) => (

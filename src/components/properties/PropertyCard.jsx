@@ -7,9 +7,8 @@ import { favoriteAPI } from '@/lib/api-client'
 export default function PropertyCard({ property, isFavorited: initialFav, onToggleFavorite }) {
   const [imgIndex, setImgIndex] = useState(0)
   const [isFavorited, setIsFavorited] = useState(initialFav || false)
-  const images = property.images?.length > 0 ? property.images : [
-    'https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?w=600&h=400&fit=crop'
-  ]
+  const fallbackImage = 'https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?w=600&h=400&fit=crop'
+  const images = property.images?.length > 0 ? property.images : [fallbackImage]
 
   const nextImg = (e) => {
     e.preventDefault()
@@ -46,7 +45,12 @@ export default function PropertyCard({ property, isFavorited: initialFav, onTogg
     >
       <Link to={`/property/${property.id}`} className="block">
         <div className="relative aspect-[4/3] rounded-2xl overflow-hidden bg-muted shadow-md group-hover:shadow-2xl transition-shadow duration-500">
-          <img src={images[imgIndex]} alt={property.title} className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110" />
+          <img
+            src={images[imgIndex]}
+            alt={property.title}
+            onError={(e) => { e.currentTarget.src = fallbackImage }}
+            className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
+          />
           
           <motion.button
             whileHover={{ scale: 1.1 }}

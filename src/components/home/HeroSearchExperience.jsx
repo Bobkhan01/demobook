@@ -360,7 +360,7 @@ export default function HeroSearchExperience({ className }) {
                 className="absolute left-4 right-4 top-[calc(100%+10px)] z-[80] overflow-hidden rounded-2xl border border-black/[0.06] bg-white/95 shadow-[0_24px_80px_rgba(0,0,0,0.14)] backdrop-blur-xl"
               >
                 <LocationPanel
-                  query={location}
+                  sections={locationSections}
                   highlightedIndex={highlightedIndex}
                   setHighlightedIndex={setHighlightedIndex}
                   onPick={(item) => {

@@ -1,6 +1,6 @@
 import axios from 'axios'
 
-const API_BASE = import.meta.env.VITE_API_URL || 'http://localhost:5000/api'
+const API_BASE = import.meta.env.VITE_API_URL || '/api'
 
 const apiClient = axios.create({
   baseURL: API_BASE,
@@ -50,6 +50,17 @@ export const favoriteAPI = {
   add: (propertyId) => apiClient.post('/favorites', { property_id: propertyId }),
   remove: (propertyId) => apiClient.delete(`/favorites/${propertyId}`),
   getMy: () => apiClient.get('/my/favorites'),
+}
+
+export const paymentAPI = {
+  createIntent: (bookingId) => apiClient.post('/payments/create-intent', { booking_id: bookingId }),
+  confirm: (data) => apiClient.post('/payments/confirm', data),
+}
+
+export const notificationAPI = {
+  getAll: () => apiClient.get('/notifications'),
+  markRead: (id) => apiClient.put(`/notifications/${id}/read`),
+  markAllRead: () => apiClient.put('/notifications/mark-all-read'),
 }
 
 export const adminAPI = {
