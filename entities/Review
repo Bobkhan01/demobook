@@ -1,0 +1,67 @@
+{
+  "name": "Review",
+  "type": "object",
+  "properties": {
+    "property_id": {
+      "type": "string",
+      "description": "Reference to property"
+    },
+    "booking_id": {
+      "type": "string",
+      "description": "Reference to booking"
+    },
+    "reviewer_name": {
+      "type": "string",
+      "description": "Reviewer display name"
+    },
+    "reviewer_email": {
+      "type": "string",
+      "description": "Reviewer email"
+    },
+    "reviewer_avatar": {
+      "type": "string",
+      "description": "Reviewer avatar URL"
+    },
+    "rating": {
+      "type": "number",
+      "description": "Rating 1-5"
+    },
+    "cleanliness": {
+      "type": "number",
+      "description": "Cleanliness rating 1-5"
+    },
+    "accuracy": {
+      "type": "number",
+      "description": "Accuracy rating 1-5"
+    },
+    "communication": {
+      "type": "number",
+      "description": "Communication rating 1-5"
+    },
+    "location": {
+      "type": "number",
+      "description": "Location rating 1-5"
+    },
+    "check_in": {
+      "type": "number",
+      "description": "Check-in rating 1-5"
+    },
+    "value": {
+      "type": "number",
+      "description": "Value rating 1-5"
+    },
+    "comment": {
+      "type": "string",
+      "description": "Review text"
+    },
+    "response": {
+      "type": "string",
+      "description": "Host response"
+    }
+  },
+  "required": [
+    "property_id",
+    "rating",
+    "comment"
+  ]
+}

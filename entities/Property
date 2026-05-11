@@ -1,0 +1,169 @@
+{
+  "name": "Property",
+  "type": "object",
+  "properties": {
+    "title": {
+      "type": "string",
+      "description": "Property listing title"
+    },
+    "description": {
+      "type": "string",
+      "description": "Detailed property description"
+    },
+    "property_type": {
+      "type": "string",
+      "enum": [
+        "house",
+        "apartment",
+        "villa",
+        "cabin",
+        "cottage",
+        "loft",
+        "studio",
+        "penthouse"
+      ],
+      "description": "Type of property"
+    },
+    "price_per_night": {
+      "type": "number",
+      "description": "Base price per night in USD"
+    },
+    "city": {
+      "type": "string",
+      "description": "City name"
+    },
+    "region": {
+      "type": "string",
+      "description": "State/region"
+    },
+    "country": {
+      "type": "string",
+      "description": "Country"
+    },
+    "address": {
+      "type": "string",
+      "description": "Full street address"
+    },
+    "latitude": {
+      "type": "number",
+      "description": "Latitude coordinate"
+    },
+    "longitude": {
+      "type": "number",
+      "description": "Longitude coordinate"
+    },
+    "images": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Array of image URLs"
+    },
+    "amenities": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "List of amenities"
+    },
+    "max_guests": {
+      "type": "number",
+      "description": "Maximum number of guests"
+    },
+    "bedrooms": {
+      "type": "number",
+      "description": "Number of bedrooms"
+    },
+    "bathrooms": {
+      "type": "number",
+      "description": "Number of bathrooms"
+    },
+    "beds": {
+      "type": "number",
+      "description": "Number of beds"
+    },
+    "host_name": {
+      "type": "string",
+      "description": "Host display name"
+    },
+    "host_email": {
+      "type": "string",
+      "description": "Host email"
+    },
+    "host_avatar": {
+      "type": "string",
+      "description": "Host avatar URL"
+    },
+    "host_since": {
+      "type": "string",
+      "description": "Host member since year"
+    },
+    "average_rating": {
+      "type": "number",
+      "description": "Average review rating"
+    },
+    "review_count": {
+      "type": "number",
+      "description": "Total number of reviews"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "active",
+        "pending",
+        "rejected",
+        "inactive"
+      ],
+      "default": "pending",
+      "description": "Listing approval status"
+    },
+    "is_featured": {
+      "type": "boolean",
+      "default": false,
+      "description": "Featured on homepage"
+    },
+    "cleaning_fee": {
+      "type": "number",
+      "description": "Cleaning fee"
+    },
+    "service_fee_percent": {
+      "type": "number",
+      "description": "Service fee percentage"
+    },
+    "cancellation_policy": {
+      "type": "string",
+      "enum": [
+        "flexible",
+        "moderate",
+        "strict"
+      ],
+      "default": "moderate"
+    },
+    "house_rules": {
+      "type": "string",
+      "description": "House rules text"
+    },
+    "check_in_time": {
+      "type": "string",
+      "description": "Check-in time"
+    },
+    "check_out_time": {
+      "type": "string",
+      "description": "Check-out time"
+    },
+    "blocked_dates": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Array of blocked date strings"
+    }
+  },
+  "required": [
+    "title",
+    "property_type",
+    "price_per_night",
+    "city",
+    "country"
+  ]
+}

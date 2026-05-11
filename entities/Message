@@ -1,0 +1,41 @@
+{
+  "name": "Message",
+  "type": "object",
+  "properties": {
+    "booking_id": {
+      "type": "string",
+      "description": "Reference to booking"
+    },
+    "property_id": {
+      "type": "string",
+      "description": "Reference to property"
+    },
+    "sender_email": {
+      "type": "string",
+      "description": "Sender email"
+    },
+    "sender_name": {
+      "type": "string",
+      "description": "Sender display name"
+    },
+    "recipient_email": {
+      "type": "string",
+      "description": "Recipient email"
+    },
+    "content": {
+      "type": "string",
+      "description": "Message text"
+    },
+    "is_read": {
+      "type": "boolean",
+      "default": false,
+      "description": "Whether recipient has read the message"
+    }
+  },
+  "required": [
+    "booking_id",
+    "sender_email",
+    "content",
+    "recipient_email"
+  ]
+}

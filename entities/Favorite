@@ -1,0 +1,18 @@
+{
+  "name": "Favorite",
+  "type": "object",
+  "properties": {
+    "property_id": {
+      "type": "string",
+      "description": "Reference to property"
+    },
+    "user_email": {
+      "type": "string",
+      "description": "User who favorited"
+    }
+  },
+  "required": [
+    "property_id",
+    "user_email"
+  ]
+}
